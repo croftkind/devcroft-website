@@ -1,0 +1,65 @@
+<dialog class="lightbox" aria-labelledby="title">
+  <div class="modalhead">
+    <span id="title"></span>
+    <div class="control">
+      <button id="size">Zoom in</button>
+      <button class="close" aria-label="Close screenshot">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M6 6l12 12M18 6 6 18" />
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll">
+    <button class="big" aria-label="Toggle screenshot zoom">
+      <img alt="" id="large" />
+    </button>
+  </div>
+</dialog>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>(".lightbox")!;
+  const pane = dialog.querySelector<HTMLElement>(".scroll")!;
+  const image = dialog.querySelector<HTMLImageElement>("#large")!;
+  const toggle = dialog.querySelector<HTMLButtonElement>("#size")!;
+  function zoom(enabled: boolean, x = 0.5, y = 0.5) {
+    dialog.classList.toggle("full", enabled);
+    toggle.textContent = enabled ? "Fit window" : "Zoom in";
+    pane.scrollLeft = enabled
+      ? image.offsetWidth * x - pane.clientWidth / 2
+      : 0;
+    pane.scrollTop = enabled
+      ? image.offsetHeight * y - pane.clientHeight / 2
+      : 0;
+  }
+  document
+    .querySelectorAll<HTMLAnchorElement>("a[data-shot]")
+    .forEach((link) => {
+      link.onclick = (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+          return;
+        event.preventDefault();
+        image.src = link.href;
+        image.alt = link.querySelector("img")?.alt || link.dataset.shot!;
+        dialog.querySelector("#title")!.textContent = link.dataset.shot!;
+        dialog.showModal();
+        zoom(false);
+      };
+    });
+  toggle.onclick = () => zoom(!dialog.classList.contains("full"));
+  dialog.querySelector<HTMLButtonElement>(".big")!.onclick = (event) => {
+    const rect = image.getBoundingClientRect();
+    const enabled = !dialog.classList.contains("full");
+    if (event.detail)
+      zoom(
+        enabled,
+        (event.clientX - rect.left) / rect.width,
+        (event.clientY - rect.top) / rect.height,
+      );
+    else zoom(enabled);
+  };
+  dialog.querySelector<HTMLButtonElement>(".close")!.onclick = () =>
+    dialog.close();
+  dialog.onclick = (event) => {
+    if (event.target === dialog) dialog.close();
+  };
+</script>

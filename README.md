@@ -1,6 +1,6 @@
 # Devcroft website
 
-The Astro product website for [Devcroft](https://github.com/hossainemruz/devcroft), at **https://devcroft.hossainemruz.dev**.
+The Astro product website for [Devcroft](https://github.com/croftkind/devcroft), at **https://devcroft.hossainemruz.dev**.
 
 ## Local development
 
@@ -27,37 +27,26 @@ This is a static Astro build; no server adapter or secrets are required.
 
 The canonical domain is configured in `astro.config.mjs`, page metadata, and `public/robots.txt`.
 
-## Content and assets
+## Homepage
 
-- `src/pages/index.astro`: product copy, alternating feature stories, FAQs, install section, metadata.
-- `src/data/showcase.ts`: hero slide order, tab labels, captions, and the illustrative screenshots used by the detailed stories and overview cards.
-- `src/components/FeatureShowcase.astro`: five-tab hero feature explorer with manual previous/next controls.
-- `src/components/InstallTabs.astro`: Homebrew and install-script tabs with copy-to-clipboard controls.
-- `src/components/AnnotatedScreenshot.astro`: detailed feature screenshots with numbered callouts and enlargement dialogs.
-- `src/components/ScreenshotFrame.astro`: application frames (native chrome for real captures, synthetic Mac-style chrome for illustrations) and accessible enlargement dialogs. Each use has a unique ID.
-- `src/scripts/showcase.ts`: accessible tab and arrow navigation plus screenshot enlargement. Slides never advance automatically.
-- `src/styles/global.css`: responsive design and reduced-motion handling.
-- `public/media/slider`: real Devcroft captures for the hero explorer, cropped to the app window and resized to 2400px wide. The source PNG captures sit beside the WebP versions.
-- `public/media`: temporary WebP illustrations used by the detailed stories and overview cards. **These are not real screenshots of Devcroft**; the page labels them as placeholders.
-- `public/images`: original Devcroft/agent icons and the website sharing card.
-- `public/fonts`: self-hosted Google Sans Flex and its OFL license, from Devcroft.
+The Mac homepage previews the NSH and Rust redesign. Its interactive walkthrough uses a local sample session with simulated agents, diffs, test results and a pull request. It makes no requests to agent services or GitHub.
 
-### Update installation commands
+- `src/pages/index.astro` contains the headline, appearance switch, provider list, Mac features, release information, and page metadata.
+- `src/components/Demo.astro`, `src/scripts/demo.ts`, and `src/styles/demo.css` implement the demo. The demo waits for an explicit action at each decision. The transition table controls intermediate delays and the skip action. Keep all demo markup limited to trusted, static sample data.
+- `src/components/Workflow.astro` uses the ordered steps and crop offsets in `src/data/showcase.ts`. `src/components/ScreenshotViewer.astro` enhances full-image links with a zoomable dialog.
+- `src/components/Landscape.astro` and `src/styles/global.css` define the landscape, day and dusk colors, gallery, and responsive layout. The app stays in its original dark appearance.
+- `public/images/social.svg` is the source for the 1200 × 630 sharing card. Render it to `public/images/social.png` when changing the artwork.
 
-The install section offers two methods: a Homebrew cask for macOS and the release install script for macOS and Linux. The commands live in the `methods` array in `src/components/InstallTabs.astro`. Update them there if the tap, asset name, or supported platforms change, and keep the platform note in `src/pages/index.astro` in sync. Windows is not supported yet; do not add a Windows tab or platform claim until it is.
+### Release updates
 
-### Update the screenshots
+The install section distinguishes the preview from the published v0.5.0 build. When a release is ready, verify the archive, installer, Homebrew cask, supported systems, and release notes against the desktop release instructions. Update the download section in `src/pages/index.astro` and both methods in `src/components/InstallTabs.astro` together. The older CLI instructions only apply to v0.5.0.
 
-1. Hero slides live in the `slides` array in `src/data/showcase.ts`. Add a capture to `public/media/slider/` with the same 3024×1896 window size, then add a slide with a `key`, short `tab` label, `src`, descriptive `alt`, `width`, `height`, title, and description. Order follows the array.
-2. Keep the PNG captures beside the WebP files and regenerate the 2400px-wide WebP when a capture changes. Real captures include their own window chrome, so they set `nativeChrome: true` and the frame renders them as-is.
-3. The detailed stories and overview cards still use the illustrations in `public/media` through the `screenshots` object. To replace one, update its `src`, `alt`, `width`, and `height`, then set `placeholder: false` and `chromeInset: 0`.
-4. `chromeInset` hides the title bar baked into the three legacy workspace illustrations; it is a percentage of the image width. If you keep the synthetic title bar, adjust that value instead.
-5. Update the detailed story labels and callout coordinates in `featureDetails`; coordinates are percentages of the full image.
+### Screenshots
 
-Click a tab or use the previous/next buttons to change features. Focused tabs support Left/Right, Home, and End. All screenshots open in a native dialog; Escape, the close button, or the backdrop dismisses it and returns focus. Reduced-motion preferences disable transitions. Without JavaScript, the initial feature and all page content remain available, with a note explaining the interactive controls; the install section shows both commands.
+The seven WebP files in `public/media` used by the homepage come from the Devcroft sample workspace in the desktop repository’s `docs/images`. The session image is 2992 × 1882. Task, delegation, plan, review, inbox, and usage are 2980 × 1882. The demo falls back to the session capture without JavaScript.
 
-Capture the same clean demo project throughout. Keep app colors intact and avoid personal paths, account information, or private project content. The illustrations in `public/media` remain explicitly labeled as illustrative previews until replaced with real captures.
+Before launch, recapture the sample session without development or scripted-provider labels. Keep the original framing and remove private data. Check the desktop and mobile crop offsets, the two popover crops in global CSS, and the full-window dialogs. Agent marks identify their respective products. The Antigravity mark and demo icons come from the desktop app’s icon assets.
 
-### Product sources
+### Browser checks
 
-Copy is grounded in the desktop repository's README, `docs/resources.md`, and `docs/review-comments.md`, with the existing Rust/GPUI code and bundled brand assets inspected. The feature-led structure takes inspiration from [OmniWM](https://omniwm.app/) while using Devcroft's own identity and content.
+Run the build and preview commands above. At phone and desktop widths, run both agents, open each thread, request review, apply the fix, and open PR #42. Restart during a run and check that a pending timer cannot change the reset session. Check both drawers, session search, terminal, appearance toggle, workflow arrow keys, dialog zoom and Escape, and both install commands. Verify the screenshot and install fallbacks with JavaScript disabled.
