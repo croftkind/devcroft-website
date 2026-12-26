@@ -1,0 +1,155 @@
+---
+import "../styles/demo.css";
+import Icon from "./Icon.astro";
+---
+
+<div id="playground" class="front" tabindex="-1">
+  <div
+    id="demo"
+    role="region"
+    aria-label="Interactive Devcroft demo with simulated agents"
+    hidden
+  >
+    <aside class="left" aria-label="Demo sessions">
+      <div class="barrow">
+        <span class="dots" aria-hidden="true">
+          <i></i>
+          <i></i>
+          <i></i>
+        </span>
+        <span class="workspace-name">cluster-platform</span>
+        <span class="badge">DEMO</span>
+        <button
+          data-do="dismiss"
+          class="ic drawer-close end"
+          aria-label="Close sessions"
+        >
+          <Icon name="close" size={15} />
+        </button>
+      </div>
+      <label class="searchbox">
+        <svg class="di" aria-hidden="true">
+          <use href="/images/demo.svg#di-search" />
+        </svg>
+        <input
+          type="search"
+          aria-label="Filter sessions"
+          placeholder="Filter sessions…"
+          autocomplete="off"
+        />
+      </label>
+      <div class="sessions"></div>
+      <div class="foot">
+        <button data-do="inbox">
+          <svg class="di" aria-hidden="true">
+            <use href="/images/demo.svg#di-inbox" />
+          </svg>{" "}
+          Inbox
+        </button>
+        <button data-do="plan">
+          <svg class="di" aria-hidden="true">
+            <use href="/images/demo.svg#di-file" />
+          </svg>{" "}
+          Plan
+        </button>
+      </div>
+    </aside>
+    <div class="main-pane">
+      <div class="mobile-title">
+        <span class="dots" aria-hidden="true">
+          <i></i>
+          <i></i>
+          <i></i>
+        </span>
+        cluster-platform<span class="badge">DEMO</span>
+      </div>
+      <div class="tools">
+        <button
+          class="ic"
+          data-do="left"
+          aria-label="Toggle sessions"
+          title="Toggle sessions"
+        >
+          <svg class="di" aria-hidden="true">
+            <use href="/images/demo.svg#di-panel-left" />
+          </svg>
+        </button>
+        <div class="segment" role="group" aria-label="Demo views"></div>
+        <div class="inline-row">
+          <span class="desktop-only">
+            <button
+              class="ic"
+              data-do="shell"
+              aria-label="Toggle terminal"
+              title="Toggle terminal"
+            >
+              <Icon name="terminal" size={16} />
+            </button>
+          </span>
+          <button
+            class="ic"
+            data-do="right"
+            aria-label="Toggle session details"
+            title="Toggle session details"
+          >
+            <svg class="di" aria-hidden="true">
+              <use href="/images/demo.svg#di-panel-right" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="stage" tabindex="-1"></div>
+      <div class="terminal" hidden></div>
+      <div class="actions"></div>
+    </div>
+    <aside class="right-panel" aria-label="Session details">
+      <div class="barrow">
+        Session{" "}
+        <button
+          data-do="dismiss"
+          class="ic drawer-close"
+          aria-label="Close session details"
+        >
+          <Icon name="close" size={15} />
+        </button>
+      </div>
+      <div class="links"></div>
+    </aside>
+    <button
+      class="backdrop"
+      data-do="dismiss"
+      tabindex="-1"
+      aria-label="Dismiss sidebar"
+    ></button>
+    <span class="announcement" role="status"></span>
+  </div>
+  <div class="demobar" hidden>
+    <span>Interactive demo</span>
+    <button id="restart-demo">
+      <svg class="di" aria-hidden="true">
+        <use href="/images/demo.svg#di-refresh" />
+      </svg>
+      Restart
+    </button>
+    <a
+      data-shot="Session · Add per-account rate limiting"
+      href="/media/session.webp"
+    >
+      <Icon name="expand" size={14} /> Real screenshot
+    </a>
+  </div>
+  <noscript>
+    <a href="/media/session.webp">
+      <img
+        class="fallback"
+        src="/media/session.webp"
+        width="2992"
+        height="1882"
+        alt="Devcroft session with a rate-limiting task, agent threads, repositories and a linked pull request."
+      />
+    </a>
+  </noscript>
+</div>
+<script>
+  import "../scripts/demo";
+</script>

@@ -1,0 +1,142 @@
+---
+import { steps } from "../data/showcase";
+import Icon from "./Icon.astro";
+const panels = [
+  {
+    image: "inbox",
+    title: "Questions and approvals",
+    description:
+      "See which agents need an answer. Approve an edit or jump back into the conversation from your Inbox.",
+    alt: "Inbox with a question about retry strategy and a pending README edit.",
+  },
+  {
+    image: "usage",
+    title: "Usage across profiles",
+    description:
+      "Check remaining limits and reset times for supported providers. Keep work and personal accounts separate.",
+    alt: "Usage and limits for multiple providers grouped under Work and Personal.",
+  },
+];
+---
+
+<section class="block max" id="workflow">
+  <p class="overline">From the Mac app</p>
+  <h2>One task. Two repos. One pull request.</h2>
+  <div class="row">
+    <div class="menu" role="group" aria-label="Explore the workflow">
+      {steps.map((step, i) => (
+        <button
+          class="tab"
+          aria-pressed={i === 0}
+          aria-controls="workflow-image"
+        >
+          <span class="index">0{i + 1}</span>
+          <span class="long">{step.title}</span>
+          <span class="tiny">{step.short}</span>
+          <Icon name="chevron-right" size={17} />
+          <span class="hint">{step.description}</span>
+        </button>
+      ))}
+    </div>
+    <div class="shortdesc tiny">{steps[0].description}</div>
+    <div id="workflow-image" class="guided" aria-live="polite">
+      {steps.map((step, i) => (
+        <div class="slide" hidden={i !== 0}>
+          <a
+            class="flowshot pic"
+            data-shot={step.caption}
+            href={`/media/${step.image}.webp`}
+            aria-label={`Enlarge ${step.caption}`}
+          >
+            <span
+              class="crop"
+              style={`--offset:${step.offset}%; --mobile-offset:${step.mobileOffset}%`}
+            >
+              <img
+                loading="lazy"
+                src={`/media/${step.image}.webp`}
+                alt={step.alt}
+              />
+            </span>
+            <span class="zoom">
+              <Icon name="expand" size={15} /> Enlarge
+            </span>
+          </a>
+          <div class="caption">
+            <span>{step.caption}</span>
+            <a data-shot={step.caption} href={`/media/${step.image}.webp`}>
+              <Icon name="expand" size={15} /> Full window
+            </a>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+  <noscript>
+    {steps.slice(1).map((step) => (
+      <p>
+        <a href={`/media/${step.image}.webp`}>{step.title} ↗</a> ·{" "}
+        {step.description}
+      </p>
+    ))}
+  </noscript>
+</section>
+<section class="info block" id="inbox">
+  <div class="max">
+    <p class="overline">Across your workspaces</p>
+    <h2>Know when to step in.</h2>
+    <div class="duo">
+      {panels.map((panel) => (
+        <a
+          class="panel"
+          data-shot={panel.title}
+          href={`/media/${panel.image}.webp`}
+        >
+          <div>
+            <h3>{panel.title}</h3>
+            <p>{panel.description}</p>
+          </div>
+          <span class:list={["pop", panel.image]}>
+            <img
+              loading="lazy"
+              src={`/media/${panel.image}.webp`}
+              alt={panel.alt}
+            />
+          </span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+<script>
+  const buttons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>(".tab"),
+  );
+  const slides = document.querySelectorAll<HTMLElement>(".slide");
+  function showStep(index: number) {
+    buttons.forEach((button, i) => {
+      button.setAttribute("aria-pressed", String(i === index));
+      slides[i].hidden = i !== index;
+    });
+    document.querySelector(".shortdesc")!.textContent =
+      buttons[index].querySelector(".hint")!.textContent;
+  }
+  buttons.forEach((button, i) => {
+    button.onclick = () => showStep(i);
+    button.onkeydown = (event) => {
+      const keys: Record<string, number> = {
+        ArrowLeft: i - 1,
+        ArrowUp: i - 1,
+        ArrowRight: i + 1,
+        ArrowDown: i + 1,
+        Home: 0,
+        End: buttons.length - 1,
+      };
+      if (!(event.key in keys)) return;
+      event.preventDefault();
+      const next = (keys[event.key] + buttons.length) % buttons.length;
+      buttons[next].focus({ preventScroll: true });
+      showStep(next);
+    };
+  });
+</script>
