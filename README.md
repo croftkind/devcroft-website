@@ -1,6 +1,6 @@
 # Devcroft website
 
-The Astro product website for [Devcroft](https://github.com/hossainemruz/devcroft), at **https://devcroft.hossainemruz.dev**.
+The Astro product website for [Devcroft](https://github.com/croftkind/devcroft) — the native macOS Agentic Development Environment built with NSH and Rust.
 
 ## Local development
 
@@ -17,47 +17,20 @@ npm run build
 npm run preview
 ```
 
-## Cloudflare
+## Structure
 
-This is a static Astro build; no server adapter or secrets are required.
+- `src/pages/index.astro`: Landing page featuring an interactive Devcroft prototype in the hero, followed by real-capture workflow storytelling, architecture pillars, macOS install commands, and FAQ.
+- `src/components/InteractivePrototype.astro` + `src/scripts/prototype.ts` + `src/data/prototypeSeed.ts`: Client-side interactive replica of the Devcroft macOS UI backed by a scripted provider and seeded `cluster-platform` / `personal-tools` data (no backend required). Supports switching workspaces/profiles, sending prompts, approving permissions, answering agent questions, inspecting CoW reviews, toggling Task checklists, testing the Token Bucket HTML Artifact simulator, attaching anchors to chat, reviewing PR `#42` drafts, navigating Wiki `[[wiki-links]]` + Git Undo, and using the `⌘/` terminal drawer.
+- `src/components/WorkflowStories.astro` + `src/data/showcase.ts`: Five storytelling chapters built to showcase **real UI screenshots, GIFs, or WebM/MP4 clips** captured from Devcroft on macOS.
+- `src/components/CommandPalette.astro`: Working `⌘K` quick-navigation command palette wired to prototype surfaces, sections, and Light/Dark theme switching.
+- `src/components/InstallTabs.astro`: Homebrew (`croftkind/tap/devcroft`) and release install script tabs for macOS 14+ Apple Silicon.
+- `src/styles/global.css`: Semantic light and dark tokens mirrored from `devcroft/desktop/nsh.json`.
 
-**Cloudflare Pages:** connect this repository, select Astro, use `npm run build` as the build command and `dist` as the output directory. Set the build environment to Node.js 22.12+ or 24. Add `devcroft.hossainemruz.dev` under Custom domains and follow Cloudflare's DNS instructions.
+### Adding real UI screenshots or GIFs to the workflow stories
 
-**Cloudflare Workers:** `wrangler.jsonc` configures static assets from `dist` and proper 404 handling. After building, run `npx wrangler deploy` when ready to publish, then attach the same custom domain in Cloudflare. Deployment has deliberately not been performed by this implementation.
+Each entry in `workflowChapters` (`src/data/showcase.ts`) has a `media` block that accepts any of:
+- `gifSrc`: Animated GIF (e.g. `/media/stories/01-parallel-agents.gif`)
+- `videoSrc` (+ optional `posterSrc`): Silent looping WebM/MP4 clip (automatically pauses under `prefers-reduced-motion`)
+- `lightSrc` / `darkSrc`: Matching Light & Dark retina WebP/PNG captures (swaps automatically with the site theme and opens in the native enlarge dialog)
 
-The canonical domain is configured in `astro.config.mjs`, page metadata, and `public/robots.txt`.
-
-## Content and assets
-
-- `src/pages/index.astro`: product copy, alternating feature stories, FAQs, install section, metadata.
-- `src/data/showcase.ts`: hero slide order, tab labels, captions, and the illustrative screenshots used by the detailed stories and overview cards.
-- `src/components/FeatureShowcase.astro`: five-tab hero feature explorer with manual previous/next controls.
-- `src/components/InstallTabs.astro`: Homebrew and install-script tabs with copy-to-clipboard controls.
-- `src/components/AnnotatedScreenshot.astro`: detailed feature screenshots with numbered callouts and enlargement dialogs.
-- `src/components/ScreenshotFrame.astro`: application frames (native chrome for real captures, synthetic Mac-style chrome for illustrations) and accessible enlargement dialogs. Each use has a unique ID.
-- `src/scripts/showcase.ts`: accessible tab and arrow navigation plus screenshot enlargement. Slides never advance automatically.
-- `src/styles/global.css`: responsive design and reduced-motion handling.
-- `public/media/slider`: real Devcroft captures for the hero explorer, cropped to the app window and resized to 2400px wide. The source PNG captures sit beside the WebP versions.
-- `public/media`: temporary WebP illustrations used by the detailed stories and overview cards. **These are not real screenshots of Devcroft**; the page labels them as placeholders.
-- `public/images`: original Devcroft/agent icons and the website sharing card.
-- `public/fonts`: self-hosted Google Sans Flex and its OFL license, from Devcroft.
-
-### Update installation commands
-
-The install section offers two methods: a Homebrew cask for macOS and the release install script for macOS and Linux. The commands live in the `methods` array in `src/components/InstallTabs.astro`. Update them there if the tap, asset name, or supported platforms change, and keep the platform note in `src/pages/index.astro` in sync. Windows is not supported yet; do not add a Windows tab or platform claim until it is.
-
-### Update the screenshots
-
-1. Hero slides live in the `slides` array in `src/data/showcase.ts`. Add a capture to `public/media/slider/` with the same 3024×1896 window size, then add a slide with a `key`, short `tab` label, `src`, descriptive `alt`, `width`, `height`, title, and description. Order follows the array.
-2. Keep the PNG captures beside the WebP files and regenerate the 2400px-wide WebP when a capture changes. Real captures include their own window chrome, so they set `nativeChrome: true` and the frame renders them as-is.
-3. The detailed stories and overview cards still use the illustrations in `public/media` through the `screenshots` object. To replace one, update its `src`, `alt`, `width`, and `height`, then set `placeholder: false` and `chromeInset: 0`.
-4. `chromeInset` hides the title bar baked into the three legacy workspace illustrations; it is a percentage of the image width. If you keep the synthetic title bar, adjust that value instead.
-5. Update the detailed story labels and callout coordinates in `featureDetails`; coordinates are percentages of the full image.
-
-Click a tab or use the previous/next buttons to change features. Focused tabs support Left/Right, Home, and End. All screenshots open in a native dialog; Escape, the close button, or the backdrop dismisses it and returns focus. Reduced-motion preferences disable transitions. Without JavaScript, the initial feature and all page content remain available, with a note explaining the interactive controls; the install section shows both commands.
-
-Capture the same clean demo project throughout. Keep app colors intact and avoid personal paths, account information, or private project content. The illustrations in `public/media` remain explicitly labeled as illustrative previews until replaced with real captures.
-
-### Product sources
-
-Copy is grounded in the desktop repository's README, `docs/resources.md`, and `docs/review-comments.md`, with the existing Rust/GPUI code and bundled brand assets inspected. The feature-led structure takes inspiration from [OmniWM](https://omniwm.app/) while using Devcroft's own identity and content.
+Capture clean recordings from Devcroft's seeded sandbox (`mise run dev -- --fresh` in `croftkind/devcroft`), place them in `public/media/stories/`, and set the corresponding fields in `src/data/showcase.ts`.

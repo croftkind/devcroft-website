@@ -1,0 +1,72 @@
+---
+import Icon from "./Icon.astro";
+---
+
+<dialog class="palette-dialog" id="site-command-palette" aria-label="Quick navigation command palette">
+  <div class="palette-shell">
+    <div class="palette-input-row">
+      <Icon name="search" size={16} />
+      <input
+        type="text"
+        class="palette-input"
+        placeholder="Jump to a prototype surface, section, or toggle theme…"
+        autocomplete="off"
+        spellcheck="false"
+        data-palette-input
+      />
+      <kbd class="palette-esc">ESC</kbd>
+    </div>
+    <div class="palette-list" role="listbox" aria-label="Commands" data-palette-list>
+      <button type="button" class="palette-item" role="option" data-palette-action="proto:sessions">
+        <span class="palette-item-main"><Icon name="grid" size={15} /><span>Prototype: Sessions &amp; Multi-Agent</span></span>
+        <span class="palette-item-meta">Hero</span>
+      </button>
+      <button type="button" class="palette-item" role="option" data-palette-action="proto:tasks">
+        <span class="palette-item-main"><Icon name="check" size={15} /><span>Prototype: Tasks &amp; Checklists</span></span>
+        <span class="palette-item-meta">Hero</span>
+      </button>
+      <button type="button" class="palette-item" role="option" data-palette-action="proto:artifacts">
+        <span class="palette-item-main"><Icon name="spark" size={15} /><span>Prototype: Interactive Artifacts</span></span>
+        <span class="palette-item-meta">Hero</span>
+      </button>
+      <button type="button" class="palette-item" role="option" data-palette-action="proto:prs">
+        <span class="palette-item-main"><Icon name="review" size={15} /><span>Prototype: GitHub Pull Request Review</span></span>
+        <span class="palette-item-meta">Hero</span>
+      </button>
+      <button type="button" class="palette-item" role="option" data-palette-action="proto:editor">
+        <span class="palette-item-main"><Icon name="code" size={15} /><span>Prototype: Editor &amp; Checkpoint Diff</span></span>
+        <span class="palette-item-meta">Hero</span>
+      </button>
+      <button type="button" class="palette-item" role="option" data-palette-action="proto:wiki">
+        <span class="palette-item-main"><Icon name="book" size={15} /><span>Prototype: Git-Backed Wiki</span></span>
+        <span class="palette-item-meta">Hero</span>
+      </button>
+      <button type="button" class="palette-item" role="option" data-palette-action="proto:terminal">
+        <span class="palette-item-main"><Icon name="terminal" size={15} /><span>Prototype: Toggle ⌘/ Ghostty Terminal</span></span>
+        <span class="palette-item-meta">⌘/</span>
+      </button>
+      <button type="button" class="palette-item" role="option" data-palette-action="jump:#workflow">
+        <span class="palette-item-main"><Icon name="layers" size={15} /><span>Walk through the workflow</span></span>
+        <span class="palette-item-meta">Stories</span>
+      </button>
+      <button type="button" class="palette-item" role="option" data-palette-action="jump:#architecture">
+        <span class="palette-item-main"><Icon name="lock" size={15} /><span>Under the hood &amp; reliability</span></span>
+        <span class="palette-item-meta">Architecture</span>
+      </button>
+      <button type="button" class="palette-item" role="option" data-palette-action="jump:#install">
+        <span class="palette-item-main"><Icon name="package" size={15} /><span>Install Devcroft on macOS</span></span>
+        <span class="palette-item-meta">Install</span>
+      </button>
+      <button type="button" class="palette-item" role="option" data-palette-action="toggle-theme">
+        <span class="palette-item-main"><Icon name="moon" size={15} /><span>Toggle Light / Dark appearance</span></span>
+        <span class="palette-item-meta">Theme</span>
+      </button>
+    </div>
+    <p class="palette-empty" hidden data-palette-empty>No matching commands.</p>
+    <div class="palette-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+      <span><kbd>↵</kbd> Run</span>
+      <span><kbd>⌘ K</kbd> Toggle</span>
+    </div>
+  </div>
+</dialog>

@@ -3,26 +3,40 @@ import "../styles/global.css";
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>Page not found — Devcroft</title>
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem("devcroft.site.theme");
+          const theme =
+            saved === "dark" || saved === "light"
+              ? saved
+              : window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
+          document.documentElement.dataset.theme = theme;
+        } catch {}
+      })();
+    </script>
   </head>
   <body>
-    <main class="container" style="padding:15vh 0">
+    <main class="container" style="padding:16vh 0">
       <a class="brand" href="/">
-        <img src="/images/devcroft.png" width="42" height="42" alt="" />
-        devcroft.
+        <img src="/images/devcroft.png" width="36" height="36" alt="" />
+        <span>devcroft<span class="brand-period">.</span></span>
       </a>
-      <h1 style="font-size:56px;margin-top:40px">A little off the path.</h1>
-      <p style="margin:20px 0 30px">
+      <h1 style="font-size:clamp(36px,6vw,56px);margin-top:36px">
+        A little off the <span class="serif">path.</span>
+      </h1>
+      <p style="margin:18px 0 28px;color:var(--muted)">
         That page doesn’t exist. Your workspace is this way.
       </p>
-      <a class="button" href="/">
-        Back to Devcroft →
-      </a>
+      <a class="button" href="/">Back to Devcroft →</a>
     </main>
   </body>
 </html>

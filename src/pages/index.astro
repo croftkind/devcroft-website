@@ -1,49 +1,26 @@
 ---
 import "../styles/global.css";
 import Icon from "../components/Icon.astro";
-import FeatureShowcase from "../components/FeatureShowcase.astro";
+import InteractivePrototype from "../components/InteractivePrototype.astro";
+import WorkflowStories from "../components/WorkflowStories.astro";
 import InstallTabs from "../components/InstallTabs.astro";
-import ScreenshotFrame from "../components/ScreenshotFrame.astro";
-import AnnotatedScreenshot from "../components/AnnotatedScreenshot.astro";
-import { screenshots } from "../data/showcase";
-const repo = "https://github.com/hossainemruz/devcroft";
-const agents = [
-  { name: "Claude Code", icon: "claude" },
-  { name: "Codex", icon: "codex" },
-  { name: "OpenCode", icon: "opencode" },
-  { name: "Oh My Pi", icon: "omp" },
-];
-const details = [
-  {
-    icon: "code",
-    title: "An editor that fits the moment.",
-    text: "Make a quick change in the built-in editor, settle into Neovim, or open your checkout in Zed or VS Code.",
-  },
-  {
-    icon: "terminal",
-    title: "Your shell, right at home.",
-    text: "Independent terminal sessions keep running as you switch tabs, with your aliases, environment, and tools intact.",
-  },
-  {
-    icon: "keyboard",
-    title: "Keep your hands on the keys.",
-    text: "Jump between projects, find a file, or navigate your workspace with command palettes and a dedicated navigation mode.",
-  },
-];
+import CommandPalette from "../components/CommandPalette.astro";
+import { SITE, agents, architecturePillars, faqs } from "../data/showcase";
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Devcroft — A home for your development flow</title>
+    <title>Devcroft — The native macOS ADE for your coding agents</title>
     <meta
       name="description"
-      content="Bring your coding agents, editor, terminal, code reviews, and project knowledge into one native desktop workspace. Meet Devcroft."
+      content="Try Devcroft interactively in your browser. Multi-repo workspaces, parallel coding agents, interactive artifacts, GitHub PR reviews, a Git-backed Wiki, and a GPU terminal in one native macOS app built with NSH and Rust."
     />
-    <meta name="theme-color" content="#f8f9f5" />
-    <link rel="canonical" href="https://devcroft.hossainemruz.dev/" />
+    <meta name="theme-color" content="#f8f9fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0e10" media="(prefers-color-scheme: dark)" />
+    <link rel="canonical" href={SITE.canonicalUrl} />
     <link rel="icon" type="image/png" href="/images/devcroft.png" />
     <link
       rel="preload"
@@ -53,337 +30,200 @@ const details = [
       crossorigin
     />
     <meta property="og:type" content="website" />
-    <meta
-      property="og:title"
-      content="Devcroft — A home for your development flow"
-    />
+    <meta property="og:title" content="Devcroft — The native macOS ADE for your coding agents" />
     <meta
       property="og:description"
-      content="Your agents, code, and context. One native workspace."
+      content="Claude Code, Codex, and Antigravity in one quiet, fast, native macOS workspace."
     />
-    <meta property="og:url" content="https://devcroft.hossainemruz.dev/" />
-    <meta
-      property="og:image"
-      content="https://devcroft.hossainemruz.dev/images/social.png"
-    />
+    <meta property="og:url" content={SITE.canonicalUrl} />
+    <meta property="og:image" content={`${SITE.canonicalUrl}images/social.png`} />
     <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem("devcroft.site.theme");
+          const theme =
+            saved === "dark" || saved === "light"
+              ? saved
+              : window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
+          document.documentElement.dataset.theme = theme;
+        } catch {}
+      })();
+    </script>
   </head>
   <body>
-    <a class="skip-link" href="#main">
-      Skip to content
-    </a>
+    <a class="skip-link" href="#main">Skip to content</a>
+
     <header class="site-header container">
       <a class="brand" href="/" aria-label="Devcroft home">
-        <img src="/images/devcroft.png" width="33" height="33" alt="" />
-        devcroft<span class="brand-period">.</span>
+        <img src="/images/devcroft.png" width="30" height="30" alt="" />
+        <span>devcroft<span class="brand-period">.</span></span>
       </a>
       <nav aria-label="Main navigation">
-        <a href="#features">Features</a>
+        <a href="#prototype">Live Demo</a>
         <a href="#workflow">Workflow</a>
-        <a class="nav-github" href={repo}>
-          GitHub <Icon name="external" size={14} />
+        <a href="#architecture">Architecture</a>
+        <a class="nav-github" href={SITE.repo}>
+          GitHub <Icon name="external" size={13} />
         </a>
       </nav>
-      <a class="button button-small" href="#install">
-        Install Devcroft <Icon name="terminal" size={15} />
-      </a>
+      <div class="header-actions">
+        <button
+          type="button"
+          class="header-kbd"
+          data-open-palette
+          aria-label="Open quick navigation palette"
+        >
+          <Icon name="search" size={13} />
+          <kbd>⌘K</kbd>
+        </button>
+        <a class="button button-small" href="#install">
+          Install <span class="hide-xs">Devcroft</span>
+        </a>
+      </div>
     </header>
+
     <main id="main">
       <section class="hero container">
         <div class="eyebrow">
-          <span class="live-dot"></span> YOUR PERSONAL DEVELOPMENT WORKSPACE
+          <span class="live-dot"></span> NATIVE MACOS ADE · BUILT WITH NSH &amp; RUST
         </div>
         <h1>
-          Less switching.
+          The native macOS home
           <br />
-          More <span class="serif">making.</span>
+          for your <span class="serif">coding agents.</span>
         </h1>
         <p class="hero-description">
-          Your agents, code, and project knowledge. One native workspace.
-          <br class="desktop-break" /> A familiar flow, whichever harness you choose.
+          Multi-repo workspaces, parallel agent threads, interactive artifacts, GitHub PR reviews,
+          <br class="desktop-break" /> and a Git-backed Wiki. Try the live scripted workspace below.
         </p>
-        <FeatureShowcase />
+        <InteractivePrototype />
       </section>
-      <section
-        class="agents-section container"
-        aria-label="Supported coding agents"
-      >
-        <p>BRING YOUR AGENT. KEEP YOUR FLOW.</p>
-        <div class="agent-logos">
+
+      <section class="agents-section container" aria-label="Supported coding agents">
+        <p class="agents-kicker">ONE NATIVE INTERFACE FOR EVERY AGENT</p>
+        <div class="agent-grid">
           {agents.map((agent) => (
-            <div>
-              <img
-                src={`/images/${agent.icon}.svg`}
-                width="27"
-                height="27"
-                alt=""
-              />
-              <span>{agent.name}</span>
+            <div class="agent-card">
+              <img src={`/images/${agent.icon}.svg`} width="26" height="26" alt="" />
+              <div>
+                <strong>{agent.name}</strong>
+                <span>{agent.note}</span>
+              </div>
             </div>
           ))}
         </div>
       </section>
-      <section class="features-section container" id="workflow">
+
+      <WorkflowStories />
+
+      <section class="architecture-section container" id="architecture">
         <div class="section-heading">
-          <div class="eyebrow">A LITTLE LESS FRICTION</div>
+          <div class="eyebrow"><span class="live-dot"></span> UNDER THE HOOD</div>
           <h2>
-            Stay close to <span class="serif">the work.</span>
+            Built to feel fast.
+            <br />
+            Engineered to <span class="serif">stay safe.</span>
           </h2>
           <p>
-            From the first prompt to the final review,
-            <br />
-            everything belongs to the same conversation.
+            Closing the window never interrupts your agents or terminals.
+            <br class="desktop-break" /> Your code, SQLite state, and Markdown Wiki stay local on your Mac.
           </p>
         </div>
-        <div class="feature-pair">
-          <article class="feature-copy">
-            <span class="feature-number">01 / BUILD WITH YOUR AGENT</span>
-            <h3>
-              Your favorite agent.
-              <br />A place to <span class="serif">pick up.</span>
-            </h3>
-            <p>
-              Bring Claude Code, Codex, OpenCode, or Oh My Pi. Resume a
-              project’s recent session or start fresh with the harness that fits
-              the task.
-            </p>
-            <p>
-              Your familiar shell environment comes along. Your sessions stay
-              alive as you move through the workspace.
-            </p>
-            <a
-              class="inline-link"
-              href={`${repo}/blob/main/README.md#agent-skill`}
-            >
-              Meet your new workspace <Icon name="arrow" size={16} />
-            </a>
-          </article>
-          <AnnotatedScreenshot name="agent" />
-        </div>
-        <div class="feature-pair reverse">
-          <article class="feature-copy">
-            <span class="feature-number">02 / CLOSE THE FEEDBACK LOOP</span>
-            <h3>
-              Review the change.
-              <br />
-              Keep the <span class="serif">conversation.</span>
-            </h3>
-            <p>
-              Read a syntax-highlighted diff. Leave a comment on a line or a
-              range. Let your agent pick up that feedback directly through the
-              Devcroft CLI.
-            </p>
-            <p>
-              Comments stay with their branch pair and scope, so your feedback
-              has a home beyond the chat.
-            </p>
-            <a
-              class="inline-link"
-              href={`${repo}/blob/main/docs/review-comments.md`}
-            >
-              A closer look at review <Icon name="arrow" size={16} />
-            </a>
-          </article>
-          <AnnotatedScreenshot name="review" />
-        </div>
-        <div class="feature-pair">
-          <article class="feature-copy">
-            <span class="feature-number">03 / GIVE CONTEXT A HOME</span>
-            <h3>
-              The thinking behind
-              <br />
-              the <span class="serif">code.</span>
-            </h3>
-            <p>
-              Plans, RFCs, notes, reviews, and visual tutorials live alongside
-              their repository. Read them, refine them, and return to the agent
-              session where they began.
-            </p>
-            <p>
-              Your agent can create resources and read comments through the same
-              CLI. Good context doesn’t have to get lost in a scrollback.
-            </p>
-            <a class="inline-link" href={`${repo}/blob/main/docs/resources.md`}>
-              Explore repository resources <Icon name="arrow" size={16} />
-            </a>
-          </article>
-          <AnnotatedScreenshot name="resources" />
-        </div>
-      </section>
-      <section class="overview-section">
-        <div class="container">
-          <div class="section-heading">
-            <div class="eyebrow">THE BIG PICTURE, WITHIN REACH</div>
-            <h2>
-              A home for <span class="serif">all of it.</span>
-            </h2>
-            <p>
-              Multiple projects. Different contexts.
-              <br />
-              One thoughtful place to start your day.
-            </p>
-          </div>
-          <div class="overview-grid">
-            <article class="overview-card dashboard-card">
-              <div class="overview-preview"><ScreenshotFrame shot={screenshots.dashboard} id="overview-dashboard" /></div>
-              <div class="overview-copy">
-                <span class="feature-number">YOUR DAILY STARTING POINT</span>
-                <h3>Start with a little clarity.</h3>
-                <p>
-                  Recent projects, pull requests, todos, and things to read.
-                  Separate work and personal projects with Spaces, or see
-                  everything together.
-                </p>
-              </div>
-            </article>
-            <article class="overview-card graph-card">
-              <div class="overview-preview"><ScreenshotFrame shot={screenshots.relationships} id="overview-relationships" /></div>
-              <div class="overview-copy">
-                <span class="feature-number">CONTEXT ACROSS REPOSITORIES</span>
-                <h3>See how the pieces connect.</h3>
-                <p>
-                  Map providers and consumers on a repository canvas. Give each
-                  project a purpose, and let agents query the relationships
-                  through the CLI.
-                </p>
-              </div>
-            </article>
-          </div>
-          {(screenshots.dashboard.placeholder || screenshots.relationships.placeholder) && <p class="overview-note">Illustrative previews · real app captures to follow</p>}
-        </div>
-      </section>
-      <section class="details-section">
-        <div class="container">
-        <div class="detail-intro">
-          <span class="eyebrow">THE EVERYDAY ESSENTIALS</span>
-          <h2>
-            Feels familiar.
-            <br />
-            <span class="serif">Flows better.</span>
-          </h2>
-        </div>
-        <div class="detail-grid">
-          {details.map((item) => (
-            <article>
-              <span class="detail-icon">
-                <Icon name={item.icon} size={22} />
+        <div class="pillar-grid">
+          {architecturePillars.map((pillar) => (
+            <article class="pillar-card">
+              <span class="pillar-icon">
+                <Icon name={pillar.icon} size={18} />
               </span>
-              <h3>{item.title}</h3>
-              <p>{item.text}</p>
+              <span class="feature-number">{pillar.label}</span>
+              <h3>{pillar.title}</h3>
+              <p>{pillar.description}</p>
             </article>
           ))}
         </div>
-        <div class="keyboard-strip">
-          <span>A few keys. A lot less reaching.</span>
-          <div>
-            <kbd>⌘ K</kbd> Commands
-          </div>
-          <div>
-            <kbd>⌘ P</kbd> Projects
-          </div>
-          <div>
-            <kbd>⌘ J</kbd> Navigation
-          </div>
-          <small>Use Ctrl on Linux.</small>
-        </div>
-        </div>
       </section>
+
       <section class="install-section container" id="install">
         <div class="install-inner">
           <img
             src="/images/devcroft.png"
-            width="76"
-            height="76"
+            width="68"
+            height="68"
             alt="Devcroft app icon"
             loading="lazy"
           />
           <div class="eyebrow">INSTALL DEVCROFT</div>
           <h2>
-            Your work.
-            <br />A little more <span class="serif">together.</span>
+            Less juggling.
+            <br />
+            More <span class="serif">making.</span>
           </h2>
           <p>
-            A native workspace, built with care.
+            One native macOS bundle with its private local host built in.
             <br />
-            Open source, and ready to become part of your flow.
+            Open source under MIT, ready for your daily flow.
           </p>
           <InstallTabs />
           <p class="install-platform-note">
-            macOS 13+ on Apple Silicon · Linux x86-64 (Ubuntu 24.04 or
-            compatible). Windows isn’t supported yet.
+            macOS 14 (Sonoma) or later on Apple Silicon. Linux and Windows aren’t supported yet.
           </p>
-          <a
-            class="inline-link"
-            href={`${repo}/blob/main/docs/releases.md`}
-          >
-            Installation and release notes <Icon name="external" size={15} />
+          <a class="inline-link" href={SITE.releaseNotes}>
+            Release and installation notes <Icon name="external" size={14} />
           </a>
         </div>
-        <span class="install-orbit" aria-hidden="true"></span>
       </section>
-      <section class="faq-section container">
+
+      <section class="faq-section container" id="faq">
         <div class="faq-intro">
           <span class="eyebrow">BEFORE YOU SETTLE IN</span>
-          <h2>A few things<br /><span class="serif">to know.</span></h2>
-          <p>A workspace for the tools you already love.</p>
+          <h2>
+            A few things
+            <br />
+            <span class="serif">to know.</span>
+          </h2>
+          <p>Local-first by design, built around the tools you already trust.</p>
         </div>
         <div class="faq-list">
-          <details>
-            <summary>
-              Does Devcroft include an AI model?<span>+</span>
-            </summary>
-            <p>
-              Devcroft brings your existing coding agents into a shared
-              workspace. Install and authenticate Claude Code, Codex, OpenCode,
-              or Oh My Pi separately. Your chosen agent manages its own models
-              and subscriptions.
-            </p>
-          </details>
-          <details>
-            <summary>
-              Can I keep using my editor?<span>+</span>
-            </summary>
-            <p>
-              Yes. Choose the built-in editor for small edits or Neovim for your
-              familiar workflow. You can also enable installed Zed or VS Code
-              launchers to open the checkout externally.
-            </p>
-          </details>
-          <details>
-            <summary>
-              Where does my project context live?<span>+</span>
-            </summary>
-            <p>
-              Devcroft stores its records locally. Portable records, including
-              resources and dashboard items, can sync through Git. Your chosen
-              coding agent has its own data handling settings.
-            </p>
-          </details>
-          <details>
-            <summary>
-              Is Devcroft open source?<span>+</span>
-            </summary>
-            <p>
-              Yes. Devcroft is licensed under MIT. Explore the code, build the
-              app, or contribute on <a href={repo}>GitHub</a>.
-            </p>
-          </details>
+          {faqs.map((item) => (
+            <details>
+              <summary>
+                <span>{item.question}</span>
+                <span class="faq-plus" aria-hidden="true">+</span>
+              </summary>
+              <p>
+                {item.answer}
+                {item.linkHref && item.linkText && (
+                  <>
+                    {" "}
+                    <a href={item.linkHref}>{item.linkText}</a>.
+                  </>
+                )}
+              </p>
+            </details>
+          ))}
         </div>
       </section>
     </main>
+
     <footer class="site-footer container">
       <div>
         <a class="brand" href="/">
-          <img src="/images/devcroft.png" width="27" height="27" alt="" />
-          devcroft<span class="brand-period">.</span>
+          <img src="/images/devcroft.png" width="26" height="26" alt="" />
+          <span>devcroft<span class="brand-period">.</span></span>
         </a>
-        <p>A small workspace for good work.</p>
+        <p>The native macOS Agentic Development Environment.</p>
       </div>
       <div class="footer-links">
-        <a href={`${repo}/blob/main/README.md`}>
-          Documentation <Icon name="external" size={13} />
+        <a href={SITE.uxDoc}>
+          UX Spec <Icon name="external" size={13} />
         </a>
-        <a href={repo}>
+        <a href={SITE.architectureDoc}>
+          Architecture <Icon name="external" size={13} />
+        </a>
+        <a href={SITE.repo}>
           GitHub <Icon name="external" size={13} />
         </a>
         <a href="https://hossainemruz.dev">
@@ -391,10 +231,13 @@ const details = [
         </a>
       </div>
       <span class="footer-bottom">
-        Built with care. Shared with everyone.{" "}
+        Built with NSH and Rust.
         <span>© {new Date().getFullYear()} Devcroft · MIT</span>
       </span>
     </footer>
+
+    <CommandPalette />
+
     <script>
       import "../scripts/showcase";
     </script>

@@ -1,0 +1,43 @@
+---
+import "../styles/prototype.css";
+import Icon from "./Icon.astro";
+---
+
+<section class="proto-showcase" id="prototype" aria-label="Interactive Devcroft prototype">
+  <div class="proto-stage-frame">
+    <div class="proto-app" data-devcroft-proto>
+      <div class="proto-loading">
+        <span class="live-dot"></span> Loading interactive Devcroft workspace…
+      </div>
+    </div>
+  </div>
+
+  <div class="proto-caption-bar">
+    <div class="proto-hint-pills" aria-label="Quick things to try in the prototype">
+      <span class="proto-badge-live"><span class="live-dot"></span> Scripted prototype · try it live</span>
+      <button type="button" class="proto-try" data-proto-try="approval">Approve a turn</button>
+      <button type="button" class="proto-try" data-proto-try="review">Inspect CoW review</button>
+      <button type="button" class="proto-try" data-proto-try="artifact">Attach artifact anchor</button>
+      <button type="button" class="proto-try" data-proto-try="terminal">Toggle ⌘/ terminal</button>
+    </div>
+    <div class="proto-meta-actions">
+      <div class="theme-pill" role="group" aria-label="Appearance">
+        <button type="button" class="theme-option" data-theme-set="light" aria-pressed="true">
+          <Icon name="sun" size={13} />
+          <span>Light</span>
+        </button>
+        <button type="button" class="theme-option" data-theme-set="dark" aria-pressed="false">
+          <Icon name="moon" size={13} />
+          <span>Dark</span>
+        </button>
+      </div>
+      <button type="button" class="proto-reset-btn" data-proto-reset>Reset demo</button>
+    </div>
+  </div>
+
+  <noscript>
+    <p class="showcase-fallback">
+      Enable JavaScript to interact with the live Devcroft macOS workspace prototype above.
+    </p>
+  </noscript>
+</section>

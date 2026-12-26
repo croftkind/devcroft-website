@@ -1,5 +1,6 @@
 ---
 import Icon from "./Icon.astro";
+import { SITE } from "../data/showcase";
 
 const methods: Array<{
   key: string;
@@ -14,19 +15,18 @@ const methods: Array<{
     key: "homebrew",
     label: "Homebrew",
     icon: "package",
-    command: "brew install --cask hossainemruz/tap/devcroft",
-    note: "For macOS. Update later with",
-    update: "brew upgrade --cask devcroft",
+    command: SITE.homebrewCommand,
+    note: "Recommended for macOS Apple Silicon. Upgrade later with",
+    update: SITE.homebrewUpgrade,
   },
   {
     key: "script",
-    label: "Script",
+    label: "Install script",
     icon: "terminal",
-    command:
-      "curl -fsSL https://github.com/hossainemruz/devcroft/releases/latest/download/install.sh | bash",
-    note: "For macOS and Linux. Run the same command again to update. Add",
-    update: "~/.local/bin",
-    updateSuffix: " to your PATH for the CLI.",
+    command: SITE.scriptCommand,
+    note: "Downloads the signed release archive, verifies SHA-256 checksums, and installs",
+    update: "/Applications/Devcroft.app",
+    updateSuffix: " with its bundled local host.",
   },
 ];
 ---
@@ -66,12 +66,12 @@ const methods: Array<{
           data-copy={method.command}
           aria-label={`Copy ${method.label} install command`}
         >
-          <Icon name="copy" size={15} />
+          <Icon name="copy" size={14} />
           <span data-copy-label>Copy</span>
         </button>
       </div>
       <p class="install-note">
-        {method.note}
+        {method.note}{" "}
         {method.update && <code>{method.update}</code>}
         {method.updateSuffix}
       </p>
@@ -151,22 +151,19 @@ const methods: Array<{
         .querySelectorAll<HTMLButtonElement>("[data-copy]")
         .forEach((button) => {
           const label = button.querySelector<HTMLElement>("[data-copy-label]");
-          const original = label?.textContent ?? "Copy";
-          let reset: number | undefined;
-
+          let timer: number | undefined;
           button.addEventListener("click", async () => {
-            const copied = await copyText(button.dataset.copy ?? "");
-            if (label) label.textContent = copied ? "Copied" : "Try again";
-            button.classList.toggle("is-copied", copied);
-            if (status)
-              status.textContent = copied
-                ? "Install command copied to clipboard."
-                : "Could not copy the install command.";
-            window.clearTimeout(reset);
-            reset = window.setTimeout(() => {
-              if (label) label.textContent = original;
-              button.classList.remove("is-copied");
-            }, 2000);
+            const command = button.dataset.copy ?? "";
+            const ok = await copyText(command);
+            if (!ok) return;
+            button.dataset.copied = "true";
+            if (label) label.textContent = "Copied";
+            if (status) status.textContent = "Copied install command to clipboard.";
+            window.clearTimeout(timer);
+            timer = window.setTimeout(() => {
+              delete button.dataset.copied;
+              if (label) label.textContent = "Copy";
+            }, 1800);
           });
         });
     });
